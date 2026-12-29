@@ -1,5 +1,5 @@
-import { CircleCheck, Minus, Plus, Snowflake, Truck, X } from 'lucide-react'
-import { useEffect, useRef, useState } from 'react'
+import { CircleCheck, Minus, Plus, Snowflake, Truck } from 'lucide-react'
+import { useState } from 'react'
 import { useAuth } from '../context/AuthContext'
 import { useOrders } from '../context/OrdersContext'
 import { getProduct } from '../data/products'
@@ -7,14 +7,31 @@ import { formatDate, addDays, number, rupees, unitPrice } from '../lib/format'
 import { priceAt, viewGroup } from '../lib/purchasing'
 import type { GroupOrder } from '../types'
 import { Button, ButtonLink } from './Button'
+import { Modal } from './Modal'
 import { ProductLine } from './ProductImage'
 import { ProgressBar } from './ProgressBar'
+import { SignInPrompt } from './SignInPrompt'
 
-/** Mount to open. Closing always goes through onClose. */
-export function JoinGroupModal({ group, onClose }: { group: GroupOrder; onClose: () => void }) {
+interface Props { group: GroupOrder; onClose: () => void }
+
+/** Every Join button opens this. Visitors are asked to log in; shops get the order form. */
+export function JoinGroupModal(props: Props) {
+  const { signedIn } = useAuth()
+  if (signedIn) return <JoinForm {...props} />
+  return (
+    <SignInPrompt
+      title="Log in to join this group"
+      text="Browsing is open to everyone. Joining a group places an order for your store, so you need an account first. We'll bring you back to this group."
+      product={getProduct(props.group.productId)}
+      from={`/group-buying/${props.group.id}`}
+      onClose={props.onClose}
+    />
+  )
+}
+
+function JoinForm({ group, onClose }: Props) {
   const { orders, joinGroup } = useOrders()
   const { profile } = useAuth()
-  const dialog = useRef<HTMLDialogElement>(null)
   const product = getProduct(group.productId)
   const view = viewGroup(group, orders)
   const [editing] = useState(view.myOrder !== undefined)
@@ -24,11 +41,6 @@ export function JoinGroupModal({ group, onClose }: { group: GroupOrder; onClose:
   const [chilledOk, setChilledOk] = useState(!product.coldChain || editing)
   const [orderId, setOrderId] = useState<string | null>(null)
 
-  useEffect(() => {
-    const el = dialog.current
-    if (el && !el.open) el.showModal()
-  }, [])
-
   const qty = Number(text)
   const valid = text !== '' && Number.isInteger(qty) && qty >= min && qty <= max
   const combined = Math.min(group.targetQty, group.othersQty + (valid ? qty : 0))
@@ -37,24 +49,11 @@ export function JoinGroupModal({ group, onClose }: { group: GroupOrder; onClose:
   const step = (by: number) => setText(String(Math.min(max, Math.max(min, (Number.isFinite(qty) ? Math.round(qty) : min) + by))))
 
   return (
-    <dialog
-      ref={dialog}
+    <Modal
+      title={orderId ? (editing ? 'Quantity updated' : "You've joined the group") : editing ? 'Edit your quantity' : 'Join this group order'}
       onClose={onClose}
-      onClick={(e) => e.target === dialog.current && dialog.current.close()}
-      aria-labelledby="join-title"
-      className="m-auto w-[calc(100%-2rem)] max-w-[460px] rounded-card bg-white p-0 text-ink shadow-raised max-sm:mb-0 max-sm:w-full max-sm:max-w-none max-sm:rounded-b-none"
     >
-      <div className="p-5 sm:p-6">
-        <div className="flex items-start justify-between gap-4">
-          <h2 id="join-title" className="text-xl font-bold">
-            {orderId ? (editing ? 'Quantity updated' : "You've joined the group") : editing ? 'Edit your quantity' : 'Join this group order'}
-          </h2>
-          <button onClick={() => dialog.current?.close()} aria-label="Close" className="-mr-2 -mt-2 flex size-11 shrink-0 items-center justify-center rounded-control text-slate hover:bg-canvas">
-            <X className="size-5" />
-          </button>
-        </div>
-
-        {orderId ? (
+      {(close) => orderId ? (
           <div role="status">
             <div className="mt-4 flex gap-3 rounded-control bg-success/10 p-4">
               <CircleCheck className="mt-0.5 size-5 shrink-0 text-success" aria-hidden />
@@ -68,7 +67,7 @@ export function JoinGroupModal({ group, onClose }: { group: GroupOrder; onClose:
               <ProgressBar pct={view.pct} label="Group progress" />
             </div>
             <div className="grid grid-cols-2 gap-2.5">
-              <Button variant="secondary" onClick={() => dialog.current?.close()}>Done</Button>
+              <Button variant="secondary" onClick={close}>Done</Button>
               <ButtonLink to={`/orders/${orderId}`}>View Order</ButtonLink>
             </div>
           </div>
@@ -116,7 +115,6 @@ export function JoinGroupModal({ group, onClose }: { group: GroupOrder; onClose:
             <Button type="submit" className="mt-4 w-full" disabled={!valid || !chilledOk}>{editing ? 'Save Quantity' : 'Confirm Participation'}</Button>
           </form>
         )}
-      </div>
-    </dialog>
+    </Modal>
   )
 }

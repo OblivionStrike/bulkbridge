@@ -11,6 +11,8 @@ npm run dev
 
 Choose **Log In → Use Demo Account** (XYZ Store), or **Sign Up** to register your own store and log in with it. `npm run build` type-checks and creates a production build in `dist/`. The app uses real URLs, so a static host must serve `index.html` for unknown paths.
 
+Products and group orders can be browsed without logging in. Joining a group, saving interest, orders, savings and settings need an account (`RequireAuth` guards the private routes in `src/App.tsx`).
+
 ## Five-minute demo
 
 1. Open **Group Buying**, pick Parle-G 200 g and join. The total and the price slab respond to the quantity.

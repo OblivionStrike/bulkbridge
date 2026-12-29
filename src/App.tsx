@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect } from 'react'
 import { Route, Routes, useLocation } from 'react-router-dom'
 import { AppLayout } from './components/AppLayout'
+import { RequireAuth } from './components/RequireAuth'
 import { DashboardPage } from './pages/DashboardPage'
 import { GroupBuyingPage } from './pages/GroupBuyingPage'
 import { GroupOrderPage } from './pages/GroupOrderPage'
@@ -33,15 +34,18 @@ export default function App() {
       <Route path="/privacy" element={<PrivacyPage />} />
       <Route path="/terms" element={<TermsPage />} />
       <Route element={<AppLayout />}>
-        <Route path="/dashboard" element={<DashboardPage />} />
+        {/* Open to visitors: finding products and seeing group orders. */}
         <Route path="/products" element={<ProductsPage />} />
         <Route path="/products/:id" element={<ProductDetailPage />} />
         <Route path="/group-buying" element={<GroupBuyingPage />} />
         <Route path="/group-buying/:id" element={<GroupOrderPage />} />
-        <Route path="/orders" element={<OrdersPage />} />
-        <Route path="/orders/:id" element={<OrderDetailPage />} />
-        <Route path="/savings" element={<Suspense fallback={<p className="text-slate">Loading savings…</p>}><SavingsPage /></Suspense>} />
-        <Route path="/settings" element={<SettingsPage />} />
+        <Route element={<RequireAuth />}>
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/orders" element={<OrdersPage />} />
+          <Route path="/orders/:id" element={<OrderDetailPage />} />
+          <Route path="/savings" element={<Suspense fallback={<p className="text-slate">Loading savings…</p>}><SavingsPage /></Suspense>} />
+          <Route path="/settings" element={<SettingsPage />} />
+        </Route>
       </Route>
       <Route path="*" element={<NotFoundPage />} />
     </Routes>

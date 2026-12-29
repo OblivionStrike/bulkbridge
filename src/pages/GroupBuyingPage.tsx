@@ -4,12 +4,14 @@ import { GroupOrderCard } from '../components/GroupOrderCard'
 import { JoinGroupModal } from '../components/JoinGroupModal'
 import { PageHeader } from '../components/PageHeader'
 import { Tabs } from '../components/Tabs'
+import { useAuth } from '../context/AuthContext'
 import { useOrders } from '../context/OrdersContext'
 import { groupOrders } from '../data/groupOrders'
 import { viewGroup } from '../lib/purchasing'
 import type { GroupOrder } from '../types'
 
 export function GroupBuyingPage() {
+  const { signedIn } = useAuth()
   const { orders } = useOrders()
   const [tab, setTab] = useState('all')
   const [sort, setSort] = useState('closing')
@@ -19,7 +21,7 @@ export function GroupBuyingPage() {
   const tabs = [
     { id: 'all', label: 'All groups', rows: views },
     { id: 'available', label: 'Available to join', rows: views.filter((v) => !v.myOrder && !v.filled) },
-    { id: 'joined', label: 'Joined', rows: views.filter((v) => v.myOrder) },
+    ...(signedIn ? [{ id: 'joined', label: 'Joined', rows: views.filter((v) => v.myOrder) }] : []),
   ]
   const rows = [...tabs.find((t) => t.id === tab)!.rows].sort((a, b) =>
     Number(a.filled) - Number(b.filled) || (sort === 'closing' ? a.group.closesInDays - b.group.closesInDays : b.pct - a.pct))

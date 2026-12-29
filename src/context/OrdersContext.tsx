@@ -29,13 +29,18 @@ export function OrdersProvider({ children }: { children: ReactNode }) {
 }
 
 function AccountOrders({ accountId, children }: { accountId: string | null; children: ReactNode }) {
-  const ORDERS_KEY = accountKey('bulkbridge.orders.v1', accountId)
-  const WATCH_KEY = accountKey('bulkbridge.watchlist.v1', accountId)
-  const [orders, setOrders] = useState<Order[]>(() => load<Order[]>(ORDERS_KEY) ?? createSampleOrders())
-  const [watchlist, setWatchlist] = useState<string[]>(() => load<string[]>(WATCH_KEY) ?? [])
+  // Null for visitors, who have no orders and for whom nothing is saved.
+  const ordersKey = accountId && accountKey('bulkbridge.orders.v1', accountId)
+  const watchKey = accountId && accountKey('bulkbridge.watchlist.v1', accountId)
+  const [orders, setOrders] = useState<Order[]>(() => (ordersKey ? (load<Order[]>(ordersKey) ?? createSampleOrders()) : []))
+  const [watchlist, setWatchlist] = useState<string[]>(() => (watchKey && load<string[]>(watchKey)) || [])
 
-  useEffect(() => save(ORDERS_KEY, orders), [orders])
-  useEffect(() => save(WATCH_KEY, watchlist), [watchlist])
+  useEffect(() => {
+    if (ordersKey) save(ordersKey, orders)
+  }, [ordersKey, orders])
+  useEffect(() => {
+    if (watchKey) save(watchKey, watchlist)
+  }, [watchKey, watchlist])
 
   const patch = (id: string, change: Partial<Order>) =>
     setOrders((all) => all.map((o) => (o.id === id ? { ...o, ...change } : o)))
@@ -43,6 +48,7 @@ function AccountOrders({ accountId, children }: { accountId: string | null; chil
   const value: Orders = {
     orders,
     joinGroup(groupId, qty) {
+      if (!accountId) throw new Error('Joining a group requires an account')
       const group = findGroup(groupId)
       if (!group) throw new Error(`Unknown group: ${groupId}`)
       const existing = viewGroup(group, orders).myOrder
@@ -87,8 +93,10 @@ function AccountOrders({ accountId, children }: { accountId: string | null; chil
       })
     },
     watchlist,
-    toggleWatch: (id) =>
-      setWatchlist((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id])),
+    toggleWatch(id) {
+      if (!accountId) throw new Error('Saving interest requires an account')
+      setWatchlist((list) => (list.includes(id) ? list.filter((x) => x !== id) : [...list, id]))
+    },
     resetDemo() {
       setOrders(createSampleOrders())
       setWatchlist([])

@@ -9,6 +9,7 @@ import { JoinGroupModal } from '../components/JoinGroupModal'
 import { Notice } from '../components/Notice'
 import { ProductSummary } from '../components/ProductSummary'
 import { ProgressBar } from '../components/ProgressBar'
+import { useAuth } from '../context/AuthContext'
 import { useOrders } from '../context/OrdersContext'
 import { findGroup } from '../data/groupOrders'
 import { getProduct } from '../data/products'
@@ -17,6 +18,7 @@ import { viewGroup } from '../lib/purchasing'
 
 export function GroupOrderPage() {
   const group = findGroup(useParams().id)
+  const { signedIn } = useAuth()
   const { orders } = useOrders()
   const [joining, setJoining] = useState(false)
   if (!group) return <EmptyState title="Group order not found"><ButtonLink to="/group-buying" className="mt-3">See Group Orders</ButtonLink></EmptyState>
@@ -91,6 +93,7 @@ export function GroupOrderPage() {
             {!filled && <Button className="w-full" onClick={() => setJoining(true)}>{myOrder ? 'Edit Quantity' : 'Join Group'}</Button>}
             {myOrder && <ButtonLink to={`/orders/${myOrder.id}`} variant="secondary" className="w-full">View My Order</ButtonLink>}
             {filled && !myOrder && <Button disabled className="w-full">Group Filled</Button>}
+            {!signedIn && !filled && <p className="text-center text-xs text-slate">You need an account to join.</p>}
           </div>
           <p className="mt-5 flex gap-2.5 text-[13px] text-slate">
             {product.coldChain ? <Snowflake className="mt-0.5 size-4 shrink-0 text-teal" aria-hidden /> : <Truck className="mt-0.5 size-4 shrink-0" aria-hidden />}

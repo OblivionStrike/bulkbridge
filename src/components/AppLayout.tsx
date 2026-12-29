@@ -1,6 +1,6 @@
 import { Bell, Menu, Search } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
-import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '../context/AuthContext'
 import { useOrders } from '../context/OrdersContext'
 import { findGroup } from '../data/groupOrders'
@@ -8,7 +8,9 @@ import { getProduct } from '../data/products'
 import { formatDate } from '../lib/format'
 import { viewGroup } from '../lib/purchasing'
 import { accountKey, load, save } from '../lib/storage'
+import { ButtonLink } from './Button'
 import { Logo } from './Logo'
+import { SectionLink } from './Navbar'
 import { Sidebar } from './Sidebar'
 
 interface Item { key: string; to: string; title: string; text: string }
@@ -32,7 +34,7 @@ function useNotifications(): Item[] {
 }
 
 function Notifications() {
-  const seenKey = accountKey('bulkbridge.seen.v1', useAuth().accountId)
+  const seenKey = accountKey('bulkbridge.seen.v1', useAuth().accountId ?? '')
   const items = useNotifications()
   const [open, setOpen] = useState(false)
   const [seen, setSeen] = useState<string[]>(() => load<string[]>(seenKey) ?? [])
@@ -92,7 +94,7 @@ export function AppLayout() {
   const [collapsed, setCollapsed] = useState(() => window.innerWidth < 1100)
   const urlQuery = location.pathname === '/products' ? (new URLSearchParams(location.search).get('q') ?? '') : ''
 
-  if (!signedIn) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />
+  const returnHere = { from: location.pathname + location.search }
 
   return (
     <div className="flex min-h-screen">
@@ -105,7 +107,7 @@ export function AppLayout() {
         <header className="sticky top-0 z-20 border-b border-line bg-white">
           <div className="mx-auto flex h-[72px] max-w-[1240px] items-center gap-3 px-4 md:px-8">
             <button onClick={() => drawer.current?.showModal()} aria-label="Open menu" className="-ml-2 flex size-11 shrink-0 items-center justify-center rounded-control text-navy md:hidden"><Menu /></button>
-            <Link to="/dashboard" className="shrink-0 rounded md:hidden"><Logo iconOnly /></Link>
+            <Link to={signedIn ? '/dashboard' : '/'} className="shrink-0 rounded md:hidden"><Logo iconOnly /></Link>
             <form key={urlQuery} role="search" className="relative min-w-0 flex-1 md:max-w-md"
               onSubmit={(e) => {
                 e.preventDefault()
@@ -115,9 +117,22 @@ export function AppLayout() {
               <Search className="pointer-events-none absolute left-3 top-3.5 size-4 text-slate" aria-hidden />
               <input name="q" type="search" defaultValue={urlQuery} aria-label="Search all products" placeholder="Search products or brands" className="field pl-9!" />
             </form>
-            <div className="ml-auto"><Notifications /></div>
+            <div className="ml-auto flex shrink-0 gap-2">
+              {signedIn ? <Notifications /> : <>
+                <ButtonLink to="/login" state={returnHere} variant="secondary" className="max-sm:px-3!">Log In</ButtonLink>
+                <ButtonLink to="/signup" state={returnHere} className="max-sm:hidden">Sign Up</ButtonLink>
+              </>}
+            </div>
           </div>
         </header>
+        {!signedIn && (
+          <div className="border-b border-line bg-teal-soft">
+            <p className="mx-auto max-w-[1240px] px-4 py-2.5 text-[13px] md:px-8">
+              <b className="font-semibold text-navy">You're browsing as a visitor.</b> Look around freely. You only need an account to join a group order.{' '}
+              <SectionLink section="how-it-works" className="whitespace-nowrap rounded font-semibold text-navy underline underline-offset-2">See how it works</SectionLink>
+            </p>
+          </div>
+        )}
         <main key={location.pathname} className="page-enter mx-auto w-full max-w-[1240px] flex-1 px-4 py-6 md:px-8 md:py-8">
           <Outlet />
         </main>
