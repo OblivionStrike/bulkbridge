@@ -21,7 +21,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey }: Props<T>) {
           <thead>
             <tr className="border-b border-line">
               {columns.map((c) => (
-                <th key={c.label} scope="col" style={{ width: c.width }} className={`whitespace-nowrap px-2 py-3 @5xl:px-3 text-xs font-medium text-slate first:pl-5 last:pr-5 ${c.right ? 'text-right' : 'text-left'}`}>
+                <th key={c.label} scope="col" style={{ width: c.width }} className={`whitespace-nowrap px-1.5 py-3 @5xl:px-3 text-xs font-medium text-slate first:pl-5 last:pr-5 ${c.right ? 'text-right' : 'text-left'}`}>
                   {c.label}
                 </th>
               ))}
@@ -31,7 +31,7 @@ export function DataTable<T>({ caption, columns, rows, rowKey }: Props<T>) {
             {rows.map((row) => (
               <tr key={rowKey(row)} className="border-b border-line transition-colors last:border-0 hover:bg-canvas">
                 {columns.map((c) => (
-                  <td key={c.label} className={`whitespace-nowrap px-2 py-3 @5xl:px-3 first:pl-5 last:pr-5 ${c.right ? 'text-right tabular-nums' : ''}`}>{c.render(row)}</td>
+                  <td key={c.label} className={`whitespace-nowrap px-1.5 py-3 @5xl:px-3 first:pl-5 last:pr-5 ${c.right ? 'text-right tabular-nums' : ''}`}>{c.render(row)}</td>
                 ))}
               </tr>
             ))}
