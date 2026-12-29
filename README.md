@@ -9,7 +9,7 @@ npm install
 npm run dev
 ```
 
-Choose **Log In → Use Demo Account**. `npm run build` type-checks and creates a production build in `dist/`. The app uses real URLs, so a static host must serve `index.html` for unknown paths.
+Choose **Log In → Use Demo Account** (XYZ Store), or **Sign Up** to register your own store and log in with it. `npm run build` type-checks and creates a production build in `dist/`. The app uses real URLs, so a static host must serve `index.html` for unknown paths.
 
 ## Five-minute demo
 
@@ -21,7 +21,7 @@ Choose **Log In → Use Demo Account**. `npm run build` type-checks and creates 
 
 ## What is simulated
 
-There is no backend. Accounts, orders and preferences live in the browser's local storage. Passwords are neither checked nor stored. No payment is taken, no supplier is contacted, and every price, store and order is sample data.
+There is no backend. Accounts, orders and preferences live in the browser's local storage, separately for each account. Registered passwords are checked at login and kept only as a salted hash; the demo account accepts any password. This is not secure enough for real customers, who would need a server. New accounts start with the same sample order history as the demo. No payment is taken, no supplier is contacted, and every price, store and order is sample data.
 
 ## Where things are
 

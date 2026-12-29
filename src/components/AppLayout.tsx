@@ -7,7 +7,7 @@ import { findGroup } from '../data/groupOrders'
 import { getProduct } from '../data/products'
 import { formatDate } from '../lib/format'
 import { viewGroup } from '../lib/purchasing'
-import { load, save } from '../lib/storage'
+import { accountKey, load, save } from '../lib/storage'
 import { Logo } from './Logo'
 import { Sidebar } from './Sidebar'
 
@@ -32,9 +32,10 @@ function useNotifications(): Item[] {
 }
 
 function Notifications() {
+  const seenKey = accountKey('bulkbridge.seen.v1', useAuth().accountId)
   const items = useNotifications()
   const [open, setOpen] = useState(false)
-  const [seen, setSeen] = useState<string[]>(() => load<string[]>('bulkbridge.seen.v1') ?? [])
+  const [seen, setSeen] = useState<string[]>(() => load<string[]>(seenKey) ?? [])
   const box = useRef<HTMLDivElement>(null)
   const unread = items.filter((i) => !seen.includes(i.key)).length
 
@@ -55,7 +56,7 @@ function Notifications() {
     if (open) {
       const keys = items.map((i) => i.key)
       setSeen(keys)
-      save('bulkbridge.seen.v1', keys)
+      save(seenKey, keys)
     }
     setOpen(!open)
   }

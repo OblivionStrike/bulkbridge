@@ -36,7 +36,7 @@ export function ContactPage() {
 export const PrivacyPage = () => (
   <InfoPage title="Privacy Policy">
     <p>BulkBridge is a demonstration prototype. It has no server and collects no information about you.</p>
-    <p>Store details, orders and preferences you enter are saved only in this browser's local storage. Passwords are never saved.</p>
+    <p>Accounts, store details, orders and preferences you enter are saved only in this browser's local storage. Your password itself is never saved, only a scrambled (hashed) form used to check it when you log in.</p>
     <p>To remove everything, clear this site's data in your browser settings.</p>
     <p>The page loads its font from Google Fonts, so your browser contacts Google when it opens.</p>
   </InfoPage>

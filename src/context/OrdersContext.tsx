@@ -4,11 +4,9 @@ import { getProduct } from '../data/products'
 import { createSampleOrders } from '../data/sampleOrders'
 import { addDays } from '../lib/format'
 import { priceAt, STEPS, viewGroup } from '../lib/purchasing'
-import { load, save } from '../lib/storage'
+import { accountKey, load, save } from '../lib/storage'
 import type { Order } from '../types'
-
-const ORDERS_KEY = 'bulkbridge.orders.v1'
-const WATCH_KEY = 'bulkbridge.watchlist.v1'
+import { useAuth } from './AuthContext'
 
 interface Orders {
   orders: Order[]
@@ -24,7 +22,15 @@ interface Orders {
 
 const OrdersContext = createContext<Orders | null>(null)
 
+/** Remounts when the account changes, so shops sharing a browser never see each other's orders. */
 export function OrdersProvider({ children }: { children: ReactNode }) {
+  const { accountId } = useAuth()
+  return <AccountOrders key={accountId} accountId={accountId}>{children}</AccountOrders>
+}
+
+function AccountOrders({ accountId, children }: { accountId: string | null; children: ReactNode }) {
+  const ORDERS_KEY = accountKey('bulkbridge.orders.v1', accountId)
+  const WATCH_KEY = accountKey('bulkbridge.watchlist.v1', accountId)
   const [orders, setOrders] = useState<Order[]>(() => load<Order[]>(ORDERS_KEY) ?? createSampleOrders())
   const [watchlist, setWatchlist] = useState<string[]>(() => load<string[]>(WATCH_KEY) ?? [])
 

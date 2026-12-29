@@ -1,3 +1,6 @@
+/** Storage key for one account's data. The demo account uses the plain key. */
+export const accountKey = (key: string, accountId: string | null) => (accountId && accountId !== 'demo' ? `${key}.${accountId}` : key)
+
 // localStorage can be missing or full (private windows, embedded frames), so the
 // demo falls back to in-memory state instead of failing.
 export function load<T>(key: string): T | null {

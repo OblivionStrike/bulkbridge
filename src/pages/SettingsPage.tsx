@@ -26,10 +26,12 @@ export function SettingsPage() {
           e.preventDefault()
           const data = new FormData(e.currentTarget)
           const details = readProfile(data)
-          const found = validateProfile(details)
+          let found = validateProfile(details)
+          if (!Object.keys(found).length) {
+            found = updateProfile({ ...details, notifications: { groupUpdates: data.has('groupUpdates'), deliveryAlerts: data.has('deliveryAlerts'), newGroups: data.has('newGroups') } })
+          }
           setErrors(found)
           if (Object.keys(found).length) return setMessage('')
-          updateProfile({ ...details, notifications: { groupUpdates: data.has('groupUpdates'), deliveryAlerts: data.has('deliveryAlerts'), newGroups: data.has('newGroups') } })
           setMessage('Changes saved')
         }}>
         <section className="card p-5 sm:p-6">
